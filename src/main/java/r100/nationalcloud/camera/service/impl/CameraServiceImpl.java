@@ -32,8 +32,8 @@ public class CameraServiceImpl implements CameraService {
             throw new IllegalArgumentException("Camera code already exists: " + camera.getCameraCode());
         }
 
-        // Encrypt password if present in SIMPLE mode
-        if (camera.getConfigMode() == Camera.ConfigMode.SIMPLE && StringUtils.hasText(camera.getPasswordCipher())) {
+        // Encrypt password if present
+        if (StringUtils.hasText(camera.getPasswordCipher())) {
             // Assume the input DTO passed the raw password in 'passwordCipher' field
             // temporarily or handled before.
             // But usually we get a DTO. Here assuming 'camera' entity is passed with raw
@@ -130,7 +130,7 @@ public class CameraServiceImpl implements CameraService {
         if (camera.getConfigMode() == Camera.ConfigMode.ADVANCED) {
             String url = camera.getRawUrlTemplate();
             if (url != null && url.contains("{password}")) {
-                String rawPass = CryptoUtil.decrypt(camera.getPasswordCipher());
+                String rawPass = decryptPassword(camera);
                 url = url.replace("{password}", rawPass != null ? rawPass : "");
             }
             return url;
@@ -142,7 +142,7 @@ public class CameraServiceImpl implements CameraService {
 
             if (StringUtils.hasText(camera.getUsername())) {
                 sb.append(URLEncoder.encode(camera.getUsername(), StandardCharsets.UTF_8));
-                String rawPass = CryptoUtil.decrypt(camera.getPasswordCipher());
+                String rawPass = decryptPassword(camera);
                 if (StringUtils.hasText(rawPass)) {
                     sb.append(":").append(URLEncoder.encode(rawPass, StandardCharsets.UTF_8));
                 }
@@ -178,6 +178,19 @@ public class CameraServiceImpl implements CameraService {
             log.error("Failed to sync camera {} to go2rtc", camera.getCameraCode(), e);
             camera.setSyncStatus(Camera.SyncStatus.SYNC_FAILED);
             camera.setLastSyncError(e.getMessage());
+        }
+    }
+
+    private String decryptPassword(Camera camera) {
+        String cipher = camera.getPasswordCipher();
+        if (!StringUtils.hasText(cipher)) {
+            return null;
+        }
+        try {
+            return CryptoUtil.decrypt(cipher);
+        } catch (Exception e) {
+            log.warn("Failed to decrypt password for camera {}. Treating as raw password.", camera.getCameraCode());
+            return cipher;
         }
     }
 }

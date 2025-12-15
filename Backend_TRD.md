@@ -1,5 +1,5 @@
 # 摄像头管理平台后端 TRD（V1 · Spring Boot / JPA / PostgreSQL）
-
+Java version: JDK 21
 ## 1. 领域与边界
 
 ### 1.1 领域拆分

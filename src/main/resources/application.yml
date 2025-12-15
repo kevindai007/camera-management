@@ -5,9 +5,9 @@ spring:
   application:
     name: camera-management
   datasource:
-    url: jdbc:postgresql://localhost:5432/camera
-    username: postgres
-    password: postgres
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/camera}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
