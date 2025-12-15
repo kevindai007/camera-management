@@ -1,0 +1,7 @@
+app:
+  cors:
+    # Set your real frontend domains here (comma-separated if multiple)
+    allowed-origins: https://app.example.com
+    allow-credentials: false
+    path-pattern: /api/**
+    max-age: 3600

@@ -1,0 +1,34 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: camera-management
+  datasource:
+    url: jdbc:postgresql://localhost:5432/camera
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  mvc:
+    # Use Java-based CORS config (CorsConfig). This block intentionally
+    # left minimal to avoid confusion/duplication.
+    dispatch-options-request: true
+
+app:
+  go2rtc:
+    base-url: http://127.0.0.1:1984
+    mock: true
+  cors:
+    # Java config defaults to allow local dev origins on /api/**
+    # Customize as needed; prod profile should set allowed-origins explicitly.
+    path-pattern: /api/**
+    allow-credentials: false
+    max-age: 3600
